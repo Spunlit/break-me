@@ -1,11 +1,11 @@
 // MOCK DATA — simulated cluster until the real data source lands (F07, F23–F24).
 // Nothing here is a real measurement. Shape mirrors the future data-source module
 // (series, pods, events, deploys, kill()). Not production code.
-(function () {
+export const replaySource = (function () {
   const N = 90; // seconds of history
   // replay = GitHub Pages: one recorded run per shutdown mode, identical every time it plays.
   // live = local cluster: real kills, 20 s shared cooldown enforced by the API.
-  const REPLAY = !/[?&]mode=live\b/.test(location.search);
+  const REPLAY = true; // this module is only used in replay mode
   const COOLDOWN = REPLAY ? 7000 : 20000;
   // seeded RNG so a replay is the same run every time (stands in for the recorded JSON)
   let seed = 7;
@@ -126,7 +126,7 @@
   // ?kill → auto-kill shortly after load (for screenshots)
   if (/[?&]kill\b/.test(location.search)) setTimeout(() => kill(RS + "-m2x8p"), 400);
 
-  window.Sim = {
+  return {
     state: s,
     subscribe(f) { subs.add(f); f(s); return () => subs.delete(f); },
     replay: REPLAY,

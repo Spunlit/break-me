@@ -1,9 +1,9 @@
 // Homepage behaviour: pods board, recovery clock, steps, charts, kubectl view, deploy route.
-// Reads cluster data only through window.Sim for now; F07 replaces it with the data-source module.
+// Reads cluster data ONLY through the data-source module (./data/index.js).
+import { source as data, mode as MODE } from "./data/index.js";
 const EMAIL = document.body.dataset.email;
 const $ = (id) => document.getElementById(id);
   const css = getComputedStyle(document.documentElement), C = (n) => css.getPropertyValue(n).trim();
-  const MODE = new URLSearchParams(location.search).get("mode") === "live" ? "live" : "replay";
   const NODES = ["node-1", "node-2", "node-3"];
   const EXPECTED = ["Killing", "SuccessfulCreate", "Scheduled", "Pulled", "Created", "Started", "Ready=True"];
   const age = (ms) => { const s = ms / 1000; return s < 60 ? `${s | 0}s` : s < 3600 ? `${(s / 60) | 0}m` : `${(s / 3600) | 0}h`; };
@@ -28,7 +28,7 @@ const $ = (id) => document.getElementById(id);
     return p ? { pod: p, v: p.phase === "ready" ? "ready" : "starting" } : null;
   }
   function renderSlots(s) {
-    const box = $("slots"), cool = Sim.cooldownLeft();
+    const box = $("slots"), cool = data.cooldownLeft();
     if (!box.children.length) NODES.forEach((n) => {
       const el = document.createElement("div"); el.className = "pod"; el.dataset.node = n;
       el.innerHTML = `<div class="name"><span class="nm"></span><span class="badge"></span></div><button class="kill"></button><div class="meta"></div>`;
@@ -81,12 +81,12 @@ const $ = (id) => document.getElementById(id);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function frame(ts) {
     if (geo && !still) {
-      const rate = Math.max(30, 1000 / (Sim.state.series.rps.at(-1) / 3));
+      const rate = Math.max(30, 1000 / (data.state.series.rps.at(-1) / 3));
       while (ts - lastSpawn > rate) {
         lastSpawn += rate; if (ts - lastSpawn > 1000) lastSpawn = ts;
         const ready = geo.pods.filter((p) => p.el.dataset.v === "ready");
         const killed = geo.pods.find((p) => p.el.dataset.v === "killed");
-        const abrupt = !(Sim.state.incidents.at(-1) || {}).graceful;
+        const abrupt = !(data.state.incidents.at(-1) || {}).graceful;
         const target = killed && abrupt && Math.random() < .3 ? killed : ready[(Math.random() * ready.length) | 0];
         if (target) dots.push({ born: ts, target, failing: target === killed });
       }
@@ -106,7 +106,7 @@ const $ = (id) => document.getElementById(id);
 
   // ---- recovery clock + event steps ----
   function tickWatch() {
-    const inc = Sim.state.incidents.at(-1), w = $("watch");
+    const inc = data.state.incidents.at(-1), w = $("watch");
     if (!inc) return;
     const ms = (inc.t1 || Date.now()) - inc.t0;
     w.innerHTML = `${(ms / 1000).toFixed(1)}<small>s</small>`;
@@ -146,11 +146,11 @@ const $ = (id) => document.getElementById(id);
     setHTML(box, `<div class="who2"><b>${who}</b>${where}</div><p>${text}<code>${st ? `${st.reason}  ${st.object}  ${st.message}` : "waiting for this step"}</code></p>`);
   }
   $("steps").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } });
-  $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (!li) return; selected = selected === li.dataset.r ? null : li.dataset.r; render(Sim.state); });
+  $("steps").addEventListener("click", (e) => { const li = e.target.closest("li"); if (!li) return; selected = selected === li.dataset.r ? null : li.dataset.r; render(data.state); });
 
   // kubectl --watch view, built from the same pod states
   const kubeLines = [], seen = new Map();
-  const kstatus = (p, v) => v === "killed" ? [Sim.state.incidents.at(-1)?.graceful ? "1/1" : "0/1", "Terminating", "t"] : p.phase === "ready" ? ["1/1", "Running", "r"] : p.container === "Running" ? ["0/1", "Running", "p"] : ["0/1", p.container === "ContainerCreating" ? "ContainerCreating" : "Pending", "p"];
+  const kstatus = (p, v) => v === "killed" ? [data.state.incidents.at(-1)?.graceful ? "1/1" : "0/1", "Terminating", "t"] : p.phase === "ready" ? ["1/1", "Running", "r"] : p.container === "Running" ? ["0/1", "Running", "p"] : ["0/1", p.container === "ContainerCreating" ? "ContainerCreating" : "Pending", "p"];
   const pad = (x, n) => String(x).padEnd(n);
   function trackKube(s) {
     const rows = [];
@@ -176,7 +176,7 @@ const $ = (id) => document.getElementById(id);
     "A preStop sleep holds SIGTERM for 5 s so routers stop sending traffic first, then the app finishes open requests and exits. Replay it and compare the failed count.",
   ];
   function setGraceful(g) {
-    Sim.setGraceful(g);
+    data.setGraceful(g);
     document.querySelectorAll(".seg button").forEach((b) => { const on = b.dataset.g === (g ? "1" : "0"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $("exp-note").textContent = NOTE[g ? 1 : 0];
   }
@@ -191,12 +191,13 @@ const $ = (id) => document.getElementById(id);
 
   const stepHint = (r) => ({ Killing: "pod gets SIGTERM", SuccessfulCreate: "new pod created", Scheduled: "node picked", Pulled: "image cached", Created: "container made", Started: "process up", "Ready=True": "gets traffic" })[r];
 
-  function chart(id, data, o) {
+  function chart(id, values, o) {
     const svg = $(id); if (svg.dataset.hover) return;
-    Chart.line(svg, Object.assign({ t: Sim.state.series.t, v: data, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(242,84,27,.10)", bg: "#fff", incidents: Sim.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
+    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(242,84,27,.10)", bg: "#fff", incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
   }
 
   function renderPipeline(s) {
+    if (!s.pipeline.length) return;
     const d = s.pipeline[0], icon = { ok: "✓", fail: "✕", skip: "" };
     $("route").innerHTML = `<div class="route-head"><span><b>${d.msg}</b></span><span>commit <b class="mono" style="font-size:13px">${d.sha}</b>&nbsp;&nbsp; ${d.ago}</span></div>` +
       d.stages.map((st) => `<div class="stop" data-s="${st.status}"><div class="dot">${icon[st.status]}</div><b>${st.name}</b><span>${st.detail || ""}</span></div>`).join("");
@@ -205,6 +206,7 @@ const $ = (id) => document.getElementById(id);
 
   function render(s) {
     renderSlots(s); renderSteps(s); trackKube(s); renderRuns(s);
+    if (s.offline && !s.incidents.length) setHTML($("status"), "The live cluster API is not answering right now. It may be switched off.");
     const se = s.series, last = (a) => a.at(-1);
     const ready = s.pods.filter((p) => p.phase === "ready").length;
     $("replicas").textContent = `${ready}/3`; $("replicas").className = ready < 3 ? "bad" : "";
@@ -214,7 +216,7 @@ const $ = (id) => document.getElementById(id);
     chart("c-rps", se.rps, { max: 60, ticks: [0, 20, 40, 60], fmt: (v) => v.toFixed(0) + "/s", annotate: false });
     chart("c-p95", se.p95, { max: 240, ticks: [0, 80, 160, 240], fmt: (v) => v.toFixed(0) + "ms" });
     chart("c-err", se.err, { max: 10, ticks: [0, 5, 10], fmt: (v) => v.toFixed(0) + "%", annotate: false, color: se.err.at(-1) > 1 ? C("--hot") : C("--ink") });
-    const left = Sim.cooldownLeft(), b = $("break");
+    const left = data.cooldownLeft(), b = $("break");
     b.classList.toggle("cool", left > 0);
     const replayLabel = s.graceful ? "Replay the graceful run" : "Replay the abrupt run";
     $("break-label").textContent = left > 0 ? (MODE === "replay" ? `Replaying, ${left}s` : `Next kill in ${left}s`) : MODE === "replay" ? "Kill a pod" : "Kill a random pod";
@@ -222,9 +224,10 @@ const $ = (id) => document.getElementById(id);
     $("fill").style.width = left > 0 ? `${(left / (MODE === "replay" ? 7 : 20)) * 100}%` : "0";
     requestAnimationFrame(wire);
   }
-  function doKill(name) {
-    if (Sim.cooldownLeft() > 0) return;
-    const r = name ? Sim.killPod(name) : Sim.kill();
+  async function doKill(name) {
+    if (data.cooldownLeft() > 0) return;
+    const r = await (name ? data.killPod(name) : data.kill());
+    if (!r.ok && r.reason === "offline") $("status").textContent = "The live cluster is not reachable right now.";
     if (!r.ok && r.reason === "last-pod") $("status").textContent = "Only one pod is serving right now. Let it recover first.";
   }
   $("break").onclick = () => doKill();
@@ -232,8 +235,8 @@ const $ = (id) => document.getElementById(id);
   $("demo-open").onclick = openDemo; $("contact-open").onclick = openDemo;
   $("demo-close").onclick = () => $("demo").close();
   $("demo-copy").onclick = async () => { try { await navigator.clipboard.writeText(EMAIL); $("demo-copy").textContent = "Copied"; } catch { $("demo-copy").textContent = EMAIL; } };
-  renderPipeline(Sim.state);
-  Sim.subscribe(render);
-  setInterval(() => render(Sim.state), 250);
-  addEventListener("resize", () => { render(Sim.state); });
+  renderPipeline(data.state);
+  data.subscribe((s) => { render(s); if (s.pipeline.length && !$("route").childElementCount) renderPipeline(s); });
+  setInterval(() => render(data.state), 250);
+  addEventListener("resize", () => { render(data.state); });
   requestAnimationFrame(frame);
