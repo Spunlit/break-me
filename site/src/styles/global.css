@@ -255,8 +255,8 @@
   .chart h3 output { font: 800 22px var(--sans); letter-spacing: -.01em; }
 
   /* ---- Soft (picked by the user from 4 variants): no ink frames on panels — rounded warm cards, pill statuses, gentle depth.
-       Cards are warm cream, lighter than the paper. */
-  :root { --lift: #fbf5ec; --soft-shadow: 0 1px 2px rgba(70, 50, 20, .06), 0 10px 30px -12px rgba(70, 50, 20, .14); }
+       Cards are the paper's own hue, about halfway to white. */
+  :root { --lift: #fbfaf7; --soft-shadow: 0 1px 2px rgba(70, 50, 20, .06), 0 10px 30px -12px rgba(70, 50, 20, .14); }
   .board,
   .recovery,
   .chart,
