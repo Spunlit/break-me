@@ -12,11 +12,13 @@ const $ = (id) => document.getElementById(id);
   document.body.classList.toggle("replay", MODE === "replay");
   const setHTML = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } }; // keeps focus, no screen-reader spam
   $("mode").className = "mode" + (MODE === "live" ? " live" : "");
-  $("mode").textContent = MODE === "live" ? "Live · local k3d cluster" : `Replay of a real run, recorded ${document.body.dataset.recorded}`;
+  const REC = document.body.dataset.recorded; // empty until the recorder (F23) captures a real run
+  $("mode").textContent = MODE === "live" ? "Live · local k3d cluster" : REC ? `Replay of a real run, recorded ${REC}` : "Simulated run. The recording from the real cluster is not in yet";
   $("lede").textContent = MODE === "live"
     ? "Below is the cluster serving this page right now. Kill any pod and watch Kubernetes replace it, step by step."
-    : "A recording of the cluster behind this site. Press the button and the page replays a real pod kill, step by step. I recorded it twice: once with abrupt shutdown, once graceful. Every number is from those runs.";
-  $("close-copy").textContent = MODE === "live" ? "You're looking at the live cluster. Questions about how it's built? Write to me." : "This page replays a real run. Want to break the live cluster yourself? I'll switch it on.";
+    : REC ? "A recording of the cluster behind this site. Press the button and the page replays a real pod kill, step by step. I recorded it twice: once with abrupt shutdown, once graceful. Every number is from those runs."
+    : "This is how the cluster behind this site recovers from a killed pod, step by step, with abrupt and with graceful shutdown. For now the numbers are simulated; they will be replaced by a run recorded on the real cluster.";
+  $("close-copy").textContent = MODE === "live" ? "You're looking at the live cluster. Questions about how it's built? Write to me." : "Want to break the live cluster yourself? I'll switch it on.";
 
   // ---- pods in fixed slots (one per node) ----
   function slotView(s, node) {
@@ -220,7 +222,7 @@ const $ = (id) => document.getElementById(id);
     b.classList.toggle("cool", left > 0);
     const replayLabel = s.graceful ? "Replay the graceful run" : "Replay the abrupt run";
     $("break-label").textContent = left > 0 ? (MODE === "replay" ? `Replaying, ${left}s` : `Next kill in ${left}s`) : MODE === "replay" ? "Kill a pod" : "Kill a random pod";
-    $("break-sub").textContent = MODE === "replay" && left === 0 ? replayLabel.replace("Replay the", "Replays the recorded") : "";
+    $("break-sub").textContent = MODE === "replay" && left === 0 ? replayLabel.replace("Replay the", REC ? "Replays the recorded" : "Plays the") : "";
     $("fill").style.width = left > 0 ? `${(left / (MODE === "replay" ? 7 : 20)) * 100}%` : "0";
     requestAnimationFrame(wire);
   }

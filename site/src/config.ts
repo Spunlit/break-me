@@ -9,5 +9,5 @@ export const site = {
   email: env.CONTACT_EMAIL || "you@example.com", // PLACEHOLDER fallback
   telegram: env.CONTACT_TELEGRAM || "your_handle", // PLACEHOLDER fallback, without the @
   cv: env.CV_URL || "", // empty = no CV link shown
-  recordedOn: "10 Dec 2026", // date of the replay recording (until the recorder exists, F23)
+  recordedOn: "", // date of the real replay recording; empty = no recording yet, the page says the data is simulated (F23 fills it)
 };
