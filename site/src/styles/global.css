@@ -206,6 +206,8 @@
     .seg button { min-height: 44px; padding: 0 16px; }
     .view button { min-height: 40px; padding: 0 14px; }
     .top nav a { padding: 10px 4px; }
+    .top nav a.contact { padding: 11px 14px; }
+    .route-head span:last-child { white-space: nowrap; }
     .who em { display: none; }
     .pod .meta { flex-wrap: wrap; gap: 2px 14px; white-space: normal; }
     .board-head { flex-wrap: wrap; gap: 4px 16px; }
