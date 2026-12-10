@@ -1,0 +1,62 @@
+/* PROTOTYPE — panel styles to choose from. Switched by html[data-look]; the dev-only
+   switcher sets it. After the user picks, the winner moves into global.css and this file goes. */
+
+/* B · Offset: the Kill button's hard shadow carried into every panel */
+html[data-look="b"] .board,
+html[data-look="b"] .recovery,
+html[data-look="b"] .charts { border: 2px solid var(--ink) !important; background: var(--lift); box-shadow: 6px 6px 0 var(--ink); }
+html[data-look="b"] .recovery { padding: 0 16px 4px; }
+html[data-look="b"] .recovery header { margin: 0 -16px; padding: 9px 16px; background: var(--ink); color: #f3efe6; }
+html[data-look="b"] .board-head { border-bottom: 2px solid var(--ink); background: #f3efe6; }
+html[data-look="b"] .node, html[data-look="b"] .pod { border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+html[data-look="b"] .pod[data-v="starting"] { border-style: dashed; box-shadow: none; }
+html[data-look="b"] .pod[data-v="killed"] { box-shadow: none; transform: translate(3px, 3px); }
+html[data-look="b"] .steps { margin-top: 26px; gap: 8px; }
+html[data-look="b"] .steps li { border: 2px solid var(--ink); background: var(--lift); padding: 0 8px 8px; }
+html[data-look="b"] .steps li::before { margin: 0 -8px 8px; height: 6px; }
+html[data-look="b"] .steps li:not(.on) { border-color: var(--edge); }
+html[data-look="b"] .explain { border-top: 0; padding-top: 16px; }
+html[data-look="b"] .charts { margin-top: 26px; }
+html[data-look="b"] .chart { padding: 14px 16px 4px !important; border-left: 2px solid var(--ink); }
+html[data-look="b"] .chart:first-child { border-left: 0; }
+
+/* C · Soft: no ink frames at all — rounded warm surfaces, pills, gentle depth */
+html[data-look="c"] { --soft-shadow: 0 1px 2px rgba(70, 50, 20, .06), 0 10px 30px -12px rgba(70, 50, 20, .14); }
+html[data-look="c"] .board,
+html[data-look="c"] .recovery,
+html[data-look="c"] .chart,
+html[data-look="c"] .explain { border: 0 !important; border-radius: 18px; background: var(--lift); box-shadow: var(--soft-shadow); }
+html[data-look="c"] .recovery { padding: 6px 20px 8px; }
+html[data-look="c"] .board { overflow: hidden; }
+html[data-look="c"] .board-head { border-bottom: 1px solid #eee7db; background: transparent; }
+html[data-look="c"] .node, html[data-look="c"] .pod { border: 1px solid #ebe4d8; border-radius: 12px; box-shadow: 0 1px 2px rgba(70, 50, 20, .05); }
+html[data-look="c"] .pod[data-v="killed"] { border-color: var(--hot); }
+html[data-look="c"] .badge { padding: 3px 9px; border-radius: 999px; background: #e4f1e8; }
+html[data-look="c"] .pod[data-v="starting"] .badge { background: #f6ead6; }
+html[data-look="c"] .pod[data-v="killed"] .badge { background: rgba(255, 255, 255, .2); }
+html[data-look="c"] .badge::before { width: 6px; height: 6px; }
+html[data-look="c"] .steps { margin-top: 20px; gap: 6px; }
+html[data-look="c"] .steps li::before { border-radius: 99px; height: 5px; }
+html[data-look="c"] .explain { margin-top: 10px; padding: 16px 20px; }
+html[data-look="c"] .charts { border-top: 0 !important; gap: 14px; margin-top: 16px; }
+html[data-look="c"] .chart { padding: 16px 18px 6px !important; }
+html[data-look="c"] .view, html[data-look="c"] .view button { border-radius: 8px; }
+html[data-look="c"] .view { overflow: hidden; }
+
+/* D · Editorial: almost no frames — big numbers, pods as a ledger of rows */
+html[data-look="d"] .board { border: 0; background: transparent; border-top: 3px solid var(--ink); }
+html[data-look="d"] .board-head { background: transparent; border-bottom: 1px solid var(--edge); padding: 10px 0; }
+html[data-look="d"] .flow { padding: 22px 0; }
+html[data-look="d"] .node { border: 0; border-bottom: 2px solid var(--ink); background: transparent; box-shadow: none; padding: 6px 0; }
+html[data-look="d"] .node b { font-size: 17px; font-weight: 800; }
+html[data-look="d"] .pod { border: 0; border-left: 5px solid var(--ok); background: transparent; box-shadow: none; padding: 8px 0 8px 14px; min-height: 64px; }
+html[data-look="d"] .pod + .pod { border-top: 0; }
+html[data-look="d"] .pod[data-v="starting"] { border-left: 5px dashed var(--wait); }
+html[data-look="d"] .pod[data-v="killed"] { border-left-color: var(--hot); background: var(--hot); padding-left: 14px; }
+html[data-look="d"] .pod .name { font-size: 15px; }
+html[data-look="d"] .watch { font-size: 96px; letter-spacing: -.045em; }
+html[data-look="d"] .impact b { font-size: 30px; }
+html[data-look="d"] .chart h3 output { font-size: 34px; letter-spacing: -.03em; }
+html[data-look="d"] .chart h3 { flex-direction: column-reverse; align-items: flex-start; gap: 0; }
+html[data-look="d"] .steps li b { font-size: 13px; }
+html[data-look="d"] .explain .who2 b { font-size: 20px; }
