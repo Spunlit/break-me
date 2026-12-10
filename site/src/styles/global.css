@@ -210,7 +210,8 @@
     .view button { min-height: 40px; padding: 0 14px; }
     .top nav a { padding: 10px 4px; }
     .top nav a.contact { padding: 11px 14px; }
-    .route-head span:last-child { white-space: nowrap; }
+    .route-head { flex-wrap: wrap; gap: 4px 16px; }
+    .route-head span:last-child { white-space: nowrap; font-size: 12px; }
     .who em { display: none; }
     .pod .meta { flex-wrap: wrap; gap: 2px 14px; white-space: normal; }
     .board-head { flex-wrap: wrap; gap: 4px 16px; }
