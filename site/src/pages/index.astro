@@ -8,7 +8,6 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "../styles/global.css";
-import "../styles/looks.css"; // PROTOTYPE: panel variants, remove after the pick
 import { site } from "../config";
 const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of break-me")}&body=${encodeURIComponent(`Hi ${site.name}, I'd like to see the live cluster. Good times for me: `)}`;
 ---
@@ -100,22 +99,6 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
 <script>
   import "../scripts/chart.js";
   import "../scripts/page.js";
-  // PROTOTYPE: dev-only look switcher (not in production builds)
-  if (import.meta.env.DEV) {
-    const looks = [["a", "A · Paper"], ["b", "B · Offset"], ["c", "C · Soft"], ["d", "D · Editorial"]];
-    const cur = new URLSearchParams(location.search).get("look") || "a";
-    document.documentElement.dataset.look = cur;
-    const bar = document.createElement("div");
-    bar.style.cssText = "position:fixed;right:16px;top:72px;z-index:50;display:flex;border:2px solid #14161b;background:#fff;box-shadow:4px 4px 0 #14161b;font:700 13px system-ui";
-    looks.forEach(([k, label]) => {
-      const b = document.createElement("button");
-      b.textContent = label;
-      b.style.cssText = `border:0;padding:9px 14px;cursor:pointer;font:inherit;background:${k === cur ? "#14161b" : "#fff"};color:${k === cur ? "#fff" : "#14161b"}`;
-      b.onclick = () => { const u = new URL(location.href); u.searchParams.set("look", k); location.href = u.toString(); };
-      bar.append(b);
-    });
-    document.body.append(bar);
-  }
 </script>
 </body>
 </html>

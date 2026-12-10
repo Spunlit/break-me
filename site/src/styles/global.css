@@ -254,6 +254,31 @@
   .chart h3 { align-items: baseline; font-size: 14px; }
   .chart h3 output { font: 800 22px var(--sans); letter-spacing: -.01em; }
 
+  /* ---- Soft (picked by the user from 4 variants): no ink frames on panels — rounded warm cards, pill statuses, gentle depth.
+       Cards are warm cream, lighter than the paper. */
+  :root { --lift: #fbf5ec; --soft-shadow: 0 1px 2px rgba(70, 50, 20, .06), 0 10px 30px -12px rgba(70, 50, 20, .14); }
+  .board,
+  .recovery,
+  .chart,
+  .explain { border: 0 !important; border-radius: 18px; background: var(--lift); box-shadow: var(--soft-shadow); }
+  .recovery { padding: 6px 20px 8px; }
+  .board { overflow: hidden; }
+  .board-head { border-bottom: 1px solid #eee7db; background: transparent; }
+  .node, .pod { border: 1px solid #ebe4d8; border-radius: 12px; box-shadow: 0 1px 2px rgba(70, 50, 20, .05); }
+  .pod[data-v="killed"] { border-color: var(--hot); }
+  .badge { padding: 3px 9px; border-radius: 999px; background: #e4f1e8; }
+  .pod[data-v="starting"] .badge { background: #f6ead6; }
+  .pod[data-v="killed"] .badge { background: rgba(255, 255, 255, .2); }
+  .badge::before { width: 6px; height: 6px; }
+  .steps { margin-top: 20px; gap: 6px; }
+  .steps li::before { border-radius: 99px; height: 5px; }
+  .explain { margin-top: 10px; padding: 16px 20px; }
+  .charts { border-top: 0 !important; gap: 14px; margin-top: 16px; }
+  .chart { padding: 16px 18px 6px !important; }
+  .view, .view button { border-radius: 8px; }
+  .view button:not(.on) { background: var(--lift); }
+  .view { overflow: hidden; }
+
   @media (max-width: 1120px) {
     .stage, .section-head { grid-template-columns: 1fr; gap: 24px; }
     .left { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 32px; align-items: start; }

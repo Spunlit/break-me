@@ -197,7 +197,7 @@ const $ = (id) => document.getElementById(id);
 
   function chart(id, values, o) {
     const svg = $(id); if (svg.dataset.hover) return;
-    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(200,64,15,.09)", bg: C("--card"), incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
+    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(200,64,15,.09)", bg: C("--lift"), incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
   }
 
   // restart a one-shot CSS animation class
