@@ -201,7 +201,11 @@
   }
   @media (max-width: 860px) {
     .wrap { padding: 0 16px; }
-    .top nav a:not(.contact) { display: none; }
+    .top nav a:not(.contact):not([href*="github"]) { display: none; }
+    .top nav { gap: 16px; }
+    .seg button { min-height: 44px; padding: 0 16px; }
+    .view button { min-height: 40px; padding: 0 14px; }
+    .top nav a { padding: 10px 4px; }
     .who em { display: none; }
     .pod .meta { flex-wrap: wrap; gap: 2px 14px; white-space: normal; }
     .board-head { flex-wrap: wrap; gap: 4px 16px; }
