@@ -189,10 +189,13 @@
   .result { font: 700 12px var(--sans); white-space: nowrap; }
   .result.blocked { color: var(--hot); }
 
-  .close { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 88px 0 0; padding: 28px 0 80px; border-top: 1.5px solid var(--ink); }
+  .close { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 88px 0 0; padding: 28px 0 48px; border-top: 1.5px solid var(--ink); }
   .close p { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; max-width: 30em; }
   .close a, .close .demo-btn { border: 0; font-size: 16px; font-weight: 700; background: var(--ink); color: var(--paper); text-decoration: none; padding: 15px 22px; white-space: nowrap; }
-  .stack { font: 400 13px var(--sans); color: var(--soft); padding-bottom: 40px;  }
+  .foot { padding: 0 0 40px; }
+  .foot p { margin: 0 0 8px; font-size: 15px; }
+  .foot a { color: var(--ink); font-weight: 700; }
+  .stack { font: 400 13px var(--sans); color: var(--soft) !important; }
 
   @media (max-width: 1120px) {
     .stage, .section-head { grid-template-columns: 1fr; gap: 24px; }

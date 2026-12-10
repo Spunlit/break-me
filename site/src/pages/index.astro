@@ -81,7 +81,10 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
     <p id="close-copy"></p>
     <button class="demo-btn" id="demo-open">Ask for a live demo</button>
   </section>
-  <div class="stack">Built with k3d, Kubernetes, Argo CD, Prometheus, Grafana, GitHub Actions, Trivy, gitleaks and Go.</div>
+  <footer class="foot">
+    <p>Want a live demo? <a href={mailto}>Contact me</a> at {site.email} or find me on <a href={site.github}>GitHub</a>.</p>
+    <p class="stack">Built with k3d, Kubernetes, Argo CD, Prometheus, Grafana, GitHub Actions, Trivy, gitleaks and Go.</p>
+  </footer>
 </div>
 
 <dialog id="demo" aria-labelledby="demo-h">
