@@ -1,10 +1,13 @@
 // The ONE place for the owner's name and contacts.
-// Placeholders (marked PLACEHOLDER) until the owner fills in real values.
+// Real values live in site/.env (not in git, see .env.example); without it the build uses placeholders.
+const env = import.meta.env;
+
 export const site = {
   name: "Isatay", // first name only, chosen by the owner
   role: "Junior DevOps engineer",
-  github: "https://github.com/your-github", // PLACEHOLDER
-  email: "you@example.com", // PLACEHOLDER
-  cv: "cv.pdf", // PLACEHOLDER: file not added yet
+  github: env.GITHUB_URL || "https://github.com/your-github", // PLACEHOLDER fallback
+  email: env.CONTACT_EMAIL || "you@example.com", // PLACEHOLDER fallback
+  telegram: env.CONTACT_TELEGRAM || "your_handle", // PLACEHOLDER fallback, without the @
+  cv: env.CV_URL || "", // empty = no CV link shown
   recordedOn: "10 Dec 2026", // date of the replay recording (until the recorder exists, F23)
 };

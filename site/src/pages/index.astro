@@ -23,7 +23,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
 <div class="wrap">
   <header class="top">
     <span class="who">{site.name} <em>{site.role}</em></span>
-    <nav><a href="#deploys">How it ships</a><a href={site.github}>GitHub</a><a href={site.cv}>CV</a><a class="contact" href="#" id="contact-open">Contact</a></nav>
+    <nav><a href="#deploys">How it ships</a><a href={site.github}>GitHub</a>{site.cv && <a href={site.cv}>CV</a>}<a class="contact" href="#" id="contact-open">Contact</a></nav>
   </header>
 
   <section class="stage">
@@ -82,7 +82,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
     <button class="demo-btn" id="demo-open">Ask for a live demo</button>
   </section>
   <footer class="foot">
-    <p>Want a live demo? <a href={mailto}>Contact me</a> at {site.email} or find me on <a href={site.github}>GitHub</a>.</p>
+    <p>Want a live demo? <a href={mailto}>Contact me</a> at {site.email}, on Telegram <a href={`https://t.me/${site.telegram}`}>@{site.telegram}</a>, or find me on <a href={site.github}>GitHub</a>.</p>
     <p class="stack">Built with k3d, Kubernetes, Argo CD, Prometheus, Grafana, GitHub Actions, Trivy, gitleaks and Go.</p>
   </footer>
 </div>
@@ -91,7 +91,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
   <h3 id="demo-h">Break the live cluster yourself</h3>
   <p>The live version runs on my own machine, so it is switched off when nobody is using it. Tell me roughly when you want to look and I will switch it on and send you a link, usually within a day.</p>
   <p class="demo-what">In live mode you can kill any pod, watch real Prometheus numbers and see the deploy feed update when I push.</p>
-  <div class="demo-actions"><a class="demo-mail" href={mailto}>Write an email</a><button id="demo-copy">Copy address</button><button id="demo-close">Close</button></div>
+  <div class="demo-actions"><a class="demo-mail" href={mailto}>Write an email</a><a class="demo-tg" href={`https://t.me/${site.telegram}`}>Telegram</a><button id="demo-copy">Copy address</button><button id="demo-close">Close</button></div>
   <p class="demo-addr">{site.email}</p>
 </dialog>
 
