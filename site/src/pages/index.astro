@@ -1,0 +1,101 @@
+---
+import "@fontsource/schibsted-grotesk/400.css";
+import "@fontsource/schibsted-grotesk/500.css";
+import "@fontsource/schibsted-grotesk/700.css";
+import "@fontsource/schibsted-grotesk/800.css";
+import "@fontsource/schibsted-grotesk/900.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/jetbrains-mono/700.css";
+import "../styles/global.css";
+import { site } from "../config";
+const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of break-me")}&body=${encodeURIComponent(`Hi ${site.name}, I'd like to see the live cluster. Good times for me: `)}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{site.name}, DevOps: break this site</title>
+<meta name="description" content="The Kubernetes cluster behind this site, open: kill a pod and watch it recover, step by step.">
+</head>
+<body data-email={site.email} data-recorded={site.recordedOn}>
+<div class="wrap">
+  <header class="top">
+    <span class="who">{site.name} <em>{site.role}</em></span>
+    <nav><a href="#deploys">How it ships</a><a href={site.github}>GitHub</a><a href={site.cv}>CV</a><a class="contact" href="#" id="contact-open">Contact</a></nav>
+  </header>
+
+  <section class="stage">
+    <div class="left">
+      <div class="mode" id="mode"></div>
+      <h1>This site runs on three pods. Kill one.</h1>
+      <p class="lede" id="lede"></p>
+      <button class="break" id="break"><div class="fill" id="fill"></div><span><b id="break-label">Kill a random pod</b><em id="break-sub" style="display:block;font-style:normal;font-weight:400;font-size:13px"></em></span></button>
+      <div class="exp">
+        <div class="exp-row"><span>Pod shutdown</span><div class="seg" role="group" aria-label="Pod shutdown"><button class="on" data-g="0" aria-pressed="true">Abrupt</button><button data-g="1" aria-pressed="false">Graceful</button></div></div>
+        <p class="exp-note" id="exp-note"></p>
+      </div>
+
+      <section class="recovery" id="recovery">
+        <header><span>Recovery time</span><span id="target">Target: under 10 s</span></header>
+        <div class="watch" id="watch">0.0<small>s</small></div>
+        <div class="impact" id="impact"></div>
+        <div class="status" id="status" role="status">Nothing broken yet. Kill a pod and this clock runs until Kubernetes has a replacement serving traffic.</div>
+        <table class="runs" id="runs" hidden><thead><tr><th>Run</th><th>Shutdown</th><th>Recovery</th><th>Failed</th></tr></thead><tbody></tbody></table>
+      </section>
+    </div>
+
+    <div class="right">
+      <section class="board" aria-label="The cluster serving this site">
+        <div class="board-head"><span class="f">Namespace <b>victim</b></span><span class="f">Deployment <b>victim</b></span><span class="f">Ready <b id="replicas">3/3</b></span><span class="f">Traffic: synthetic, about 40 req/s</span><span class="f grow view" role="group" aria-label="View"><button class="on" data-view="diagram">Diagram</button><button data-view="kubectl">kubectl</button></span></div>
+        <div class="flow" id="flow">
+          <svg class="wires" id="wires"></svg>
+          <div class="node" id="n-visitors"><b>Visitors</b><span style="font-family:var(--sans)">load generator</span></div>
+          <div class="node" id="n-ingress"><b>Ingress</b><span>traefik</span></div>
+          <div class="node" id="n-service"><b>Service</b><span>victim:80</span></div>
+          <div class="slots" id="slots"></div>
+        </div>
+        <div class="term" id="term" hidden><div class="cmd">$ kubectl get pods -n victim --watch</div><pre id="kubectl"></pre></div>
+      </section>
+      <ol class="steps" id="steps" aria-label="What Kubernetes did, step by step"></ol>
+      <div class="explain" id="explain"></div>
+      <section class="charts">
+        <div class="chart"><h3>Requests per second <output id="o-rps"></output></h3><svg id="c-rps"></svg></div>
+        <div class="chart"><h3>p95 latency (slowest 5%) <output id="o-p95"></output></h3><svg id="c-p95"></svg></div>
+        <div class="chart"><h3>Failed requests, now <output id="o-err"></output></h3><svg id="c-err"></svg></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section" id="deploys">
+    <div class="section-head">
+      <h2>How a change reaches this page</h2>
+      <p>Every push is tested, built into an image and scanned for vulnerabilities and leaked secrets. Only then does the new tag land in <code>deploy/</code>, where Argo CD picks it up. If a check fails, nothing ships: the third deploy below was stopped that way.</p>
+    </div>
+    <div class="route" id="route"></div>
+    <table class="history"><tbody id="history"></tbody></table>
+  </section>
+
+  <section class="close">
+    <p id="close-copy"></p>
+    <button class="demo-btn" id="demo-open">Ask for a live demo</button>
+  </section>
+  <div class="stack">Built with k3d, Kubernetes, Argo CD, Prometheus, Grafana, GitHub Actions, Trivy, gitleaks and Go.</div>
+</div>
+
+<dialog id="demo" aria-labelledby="demo-h">
+  <h3 id="demo-h">Break the live cluster yourself</h3>
+  <p>The live version runs on my own machine, so it is switched off when nobody is using it. Tell me roughly when you want to look and I will switch it on and send you a link, usually within a day.</p>
+  <p class="demo-what">In live mode you can kill any pod, watch real Prometheus numbers and see the deploy feed update when I push.</p>
+  <div class="demo-actions"><a class="demo-mail" href={mailto}>Write an email</a><button id="demo-copy">Copy address</button><button id="demo-close">Close</button></div>
+  <p class="demo-addr">{site.email}</p>
+</dialog>
+
+<script>
+  import "../scripts/sim.js";
+  import "../scripts/chart.js";
+  import "../scripts/page.js";
+</script>
+</body>
+</html>
