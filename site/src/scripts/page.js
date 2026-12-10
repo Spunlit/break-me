@@ -124,7 +124,7 @@ const $ = (id) => document.getElementById(id);
       return `<li tabindex="0" role="button" data-r="${r}" class="${st ? "on" : ""} ${isNow ? "now" : ""} ${selected === r ? "sel" : ""}" title="${st ? st.object + ": " + st.message : stepHint(r)}"><time>${st ? "+" + ((st.at - inc.t0) / 1000).toFixed(2) + "s" : "next"}</time><b>${r}${r === "Ready=True" ? ' <span class="cond">condition</span>' : ""}</b><span>${st ? st.object.replace(/^\w+\//, "").replace(/^victim-6d9f8c7b45-(\w{5})$/, "pod …$1") : stepHint(r)}</span></li>`;
     }).join(""));
     renderExplain(inc);
-    setHTML($("impact"), inc ? `<span>Requests during recovery<b>${inc.requests}</b></span><span>Failed during recovery<b class="${inc.failed ? "bad" : ""}">${inc.failed} (${inc.requests ? (inc.failed / inc.requests * 100).toFixed(1) : 0}%)</b></span>` : "");
+    setHTML($("impact"), inc ? `<span>Requests<b>${inc.requests}</b></span><span>Failed<b class="${inc.failed ? "bad" : ""}">${inc.failed} (${inc.requests ? (inc.failed / inc.requests * 100).toFixed(1) : 0}%)</b></span>` : "");
     if (inc) setHTML($("status"), inc.t1
       ? `Recovered. Pod <b>${inc.replacement.slice(-5)}</b> replaced <b>${inc.pod.slice(-5)}</b> on ${inc.node}. ` + (inc.failed ? `The other two pods served the rest; ${inc.failed} requests failed in the cutover.` : "No request failed.")
       : inc.graceful ? `Pod <b>${inc.pod.slice(-5)}</b> is draining: out of the Service, finishing open requests. A replacement is starting.`
@@ -197,7 +197,7 @@ const $ = (id) => document.getElementById(id);
 
   function chart(id, values, o) {
     const svg = $(id); if (svg.dataset.hover) return;
-    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(200,64,15,.09)", bg: "#fff", incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
+    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(200,64,15,.09)", bg: C("--card"), incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
   }
 
   // restart a one-shot CSS animation class
@@ -217,11 +217,11 @@ const $ = (id) => document.getElementById(id);
   }
 
   // live pulse: one bar per second of traffic, red share = failed requests
-  let served = 0, failedSeen = 0, lastT = 0;
+  let served = 0, lastT = 0;
   function renderPulse(s) {
     const se = s.series, n = se.t.length;
     if (!n) return;
-    if (se.t[n - 1] !== lastT) { if (lastT) { served += Math.round(se.rps[n - 1]); failedSeen += Math.round(se.rps[n - 1] * se.err[n - 1] / 100); } lastT = se.t[n - 1]; }
+    if (se.t[n - 1] !== lastT) { if (lastT) { served += Math.round(se.rps[n - 1]); } lastT = se.t[n - 1]; }
     const from = Math.max(0, n - 60), win = se.rps.slice(from), max = Math.max(...win), lo = Math.min(...win) * .55; // sparkline, no axis: show the wiggle
     let h = "";
     for (let i = from; i < n; i++) {
@@ -233,7 +233,7 @@ const $ = (id) => document.getElementById(id);
     $("pulse-state").textContent = `${ready} of 3 pods serving`;
     $("pulse-state").previousElementSibling.classList.toggle("bad", ready < 3);
     $("rps-now").textContent = Math.round(se.rps[n - 1]);
-    $("served").textContent = served ? `${served.toLocaleString("en-US")} served` + (failedSeen ? `, ${failedSeen} failed` : "") : "last 60 s";
+    $("served").textContent = served ? `${served.toLocaleString("en-US")} served` : "last 60 s";
   }
 
   // "updated N s ago": ticks between samples, resets when a new sample lands
