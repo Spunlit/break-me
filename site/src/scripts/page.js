@@ -40,6 +40,8 @@ const $ = (id) => document.getElementById(id);
     NODES.forEach((n, i) => {
       const el = box.children[i], view = slotView(s, n); if (!view) return;
       const p = view.pod, inc = s.incidents[s.incidents.length - 1];
+      const prev = el.dataset.v;
+      if (prev && prev !== view.v) replay(el, view.v === "killed" ? "a-killed" : view.v === "starting" ? "a-start" : "a-ready");
       el.dataset.v = view.v; el.dataset.pod = p.name;
       el.querySelector(".nm").innerHTML = `<i>${p.name.slice(0, -5)}</i>${p.name.slice(-5)}`; el.title = p.name;
       el.classList.toggle("draining", !!view.draining);
@@ -198,12 +200,20 @@ const $ = (id) => document.getElementById(id);
     Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(242,84,27,.10)", bg: "#fff", incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
   }
 
+  // restart a one-shot CSS animation class
+  function replay(el, cls) { el.classList.remove("a-killed", "a-start", "a-ready"); void el.offsetWidth; el.classList.add(cls); }
+  // sections that animate once when scrolled into view
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("inview"); io.unobserve(e.target); } }), { threshold: .25 }) : null;
+  const watchInView = (el) => io ? io.observe(el) : el.classList.add("inview");
+  document.querySelectorAll(".sv").forEach(watchInView);
+
   function renderPipeline(s) {
     if (!s.pipeline.length) return;
     const d = s.pipeline[0], icon = { ok: "✓", fail: "✕", skip: "" };
     $("route").innerHTML = `<div class="route-head"><span><b>${d.msg}</b></span><span>commit <b class="mono" style="font-size:13px">${d.sha}</b>&nbsp;&nbsp; ${d.ago}</span></div>` +
-      d.stages.map((st) => `<div class="stop" data-s="${st.status}"><div class="dot">${icon[st.status]}</div><b>${st.name}</b><span>${st.detail || ""}</span></div>`).join("");
-    $("history").innerHTML = s.pipeline.map((p) => `<tr><td class="sha">${p.sha}</td><td class="msg-col">${p.msg}</td><td><div class="marks" title="${p.stages.map((x) => x.name + ": " + x.status).join(", ")}">${p.stages.map((x) => `<i class="${x.status}"></i>`).join("")}</div></td><td><span class="result ${p.result}">${p.result === "live" ? "Shipped" : "Blocked at security scan"}</span>${p.stages.find((x) => x.detail && x.status === "fail") ? `<br><span class="mono" style="font-size:12px;color:var(--soft)">${p.stages.find((x) => x.status === "fail").detail}</span>` : ""}</td><td class="ago">${p.ago}</td></tr>`).join("");
+      d.stages.map((st, i) => `<div class="stop" style="--i:${i}" data-s="${st.status}"><div class="dot">${icon[st.status]}</div><b>${st.name}</b><span>${st.detail || ""}</span></div>`).join("");
+    $("history").innerHTML = s.pipeline.map((p, i) => `<tr style="--i:${i}"><td class="sha">${p.sha}</td><td class="msg-col">${p.msg}</td><td><div class="marks" title="${p.stages.map((x) => x.name + ": " + x.status).join(", ")}">${p.stages.map((x) => `<i class="${x.status}"></i>`).join("")}</div></td><td><span class="result ${p.result}">${p.result === "live" ? "Shipped" : "Blocked at security scan"}</span>${p.stages.find((x) => x.detail && x.status === "fail") ? `<br><span class="mono" style="font-size:12px;color:var(--soft)">${p.stages.find((x) => x.status === "fail").detail}</span>` : ""}</td><td class="ago">${p.ago}</td></tr>`).join("");
+    watchInView($("route"));
   }
 
   function render(s) {

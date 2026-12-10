@@ -21,23 +21,23 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
 </head>
 <body data-email={site.email} data-recorded={site.recordedOn}>
 <div class="wrap">
-  <header class="top">
+  <header class="top rv" style="--d:0ms">
     <span class="who">{site.name} <em>{site.role}</em></span>
     <nav><a href="#deploys">How it ships</a><a href={site.github}>GitHub</a>{site.cv && <a href={site.cv}>CV</a>}<a class="contact" href="#" id="contact-open">Contact</a></nav>
   </header>
 
   <section class="stage">
     <div class="left">
-      <div class="mode" id="mode"></div>
-      <h1>This site runs on three pods. Kill one.</h1>
-      <p class="lede" id="lede"></p>
-      <button class="break" id="break"><div class="fill" id="fill"></div><span><b id="break-label">Kill a random pod</b><em id="break-sub" style="display:block;font-style:normal;font-weight:400;font-size:13px"></em></span></button>
-      <div class="exp">
+      <div class="mode rv" id="mode" style="--d:80ms"></div>
+      <h1 class="rv" style="--d:140ms">This site runs on three pods. Kill one.</h1>
+      <p class="lede rv" id="lede" style="--d:220ms"></p>
+      <button class="break rv" id="break" style="--d:300ms"><div class="fill" id="fill"></div><span><b id="break-label">Kill a random pod</b><em id="break-sub" style="display:block;font-style:normal;font-weight:400;font-size:13px"></em></span></button>
+      <div class="exp rv" style="--d:360ms">
         <div class="exp-row"><span>Pod shutdown</span><div class="seg" role="group" aria-label="Pod shutdown"><button class="on" data-g="0" aria-pressed="true">Abrupt</button><button data-g="1" aria-pressed="false">Graceful</button></div></div>
         <p class="exp-note" id="exp-note"></p>
       </div>
 
-      <section class="recovery" id="recovery">
+      <section class="recovery rv" id="recovery" style="--d:420ms">
         <header><span>Recovery time</span><span id="target">Target: under 10 s</span></header>
         <div class="watch" id="watch">0.0<small>s</small></div>
         <div class="impact" id="impact"></div>
@@ -47,7 +47,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
     </div>
 
     <div class="right">
-      <section class="board" aria-label="The cluster serving this site">
+      <section class="board rv" style="--d:200ms" aria-label="The cluster serving this site">
         <div class="board-head"><span class="f">Namespace <b>victim</b></span><span class="f">Deployment <b>victim</b></span><span class="f">Ready <b id="replicas">3/3</b></span><span class="f">Traffic: synthetic, about 40 req/s</span><span class="f grow view" role="group" aria-label="View"><button class="on" data-view="diagram">Diagram</button><button data-view="kubectl">kubectl</button></span></div>
         <div class="flow" id="flow">
           <svg class="wires" id="wires"></svg>
@@ -58,9 +58,9 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
         </div>
         <div class="term" id="term" hidden><div class="cmd">$ kubectl get pods -n victim --watch</div><pre id="kubectl"></pre></div>
       </section>
-      <ol class="steps" id="steps" aria-label="What Kubernetes did, step by step"></ol>
-      <div class="explain" id="explain"></div>
-      <section class="charts">
+      <ol class="steps rv" style="--d:320ms" id="steps" aria-label="What Kubernetes did, step by step"></ol>
+      <div class="explain rv" style="--d:380ms" id="explain"></div>
+      <section class="charts rv" style="--d:460ms">
         <div class="chart"><h3>Requests per second <output id="o-rps"></output></h3><svg id="c-rps"></svg></div>
         <div class="chart"><h3>p95 latency (slowest 5%) <output id="o-p95"></output></h3><svg id="c-p95"></svg></div>
         <div class="chart"><h3>Failed requests, now <output id="o-err"></output></h3><svg id="c-err"></svg></div>
@@ -69,7 +69,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
   </section>
 
   <section class="section" id="deploys">
-    <div class="section-head">
+    <div class="section-head sv">
       <h2>How a change reaches this page</h2>
       <p>Every push is tested, built into an image and scanned for vulnerabilities and leaked secrets. Only then does the new tag land in <code>deploy/</code>, where Argo CD picks it up. If a check fails, nothing ships: the third deploy below was stopped that way.</p>
     </div>

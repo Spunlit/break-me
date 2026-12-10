@@ -246,3 +246,46 @@
     .close { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---- motion: one entrance, then motion only where something changes ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; animation: rise .7s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .sv { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .sv.inview { opacity: 1; transform: none; }
+
+  .break { transition: transform .12s ease, box-shadow .12s ease, background-color .3s ease, color .3s ease; }
+  .break .fill { transition: width .25s linear; }
+
+  .pod { transition: background-color .35s ease, border-color .35s ease, color .35s ease; }
+  .pod.a-killed { animation: jolt .45s cubic-bezier(.36, .07, .19, .97); }
+  @keyframes jolt { 15% { transform: translateX(-7px); } 35% { transform: translateX(6px); } 55% { transform: translateX(-4px); } 75% { transform: translateX(2px); } 100% { transform: none; } }
+  .pod.a-start { animation: arrive .55s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes arrive { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .pod[data-v="starting"] .badge { animation: breathe 1.2s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .35; } }
+  .pod.a-ready { animation: settle-bg 1.1s ease-out; }
+  @keyframes settle-bg { from { background-color: #dff2e6; } }
+  .pod.a-ready .badge { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes pop { from { transform: scale(.5); } to { transform: none; } }
+
+  .watch { transform-origin: left center; }
+  .watch.done { animation: land .6s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes land { from { transform: scale(1.15); } to { transform: none; } }
+
+  .steps li.on::before { transform-origin: left; }
+  .steps li.now::before { animation: sweep .45s ease-out; }
+  @keyframes sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .steps li.now b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; vertical-align: 1px; background: var(--hot); animation: breathe .9s ease-in-out infinite; }
+  .explain > * { animation: rise .35s ease-out; }
+
+  .route .stop { opacity: 0; transform: translateY(10px); }
+  .route.inview .stop { animation: rise .5s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: calc(var(--i) * 220ms); }
+  .route.inview .stop .dot { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--i) * 220ms + 120ms); }
+  .route.inview .stop[data-s="fail"] .dot { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards, jolt .45s calc(var(--i) * 220ms + 520ms); }
+  .history tr { opacity: 0; }
+  .route.inview ~ .history tr { animation: rise .5s ease-out forwards; animation-delay: calc(1200ms + var(--i) * 90ms); }
+
+  dialog#demo[open] { animation: rise .25s ease-out; }
+  .seg button, .view button { transition: background-color .2s ease, color .2s ease; }
+}
