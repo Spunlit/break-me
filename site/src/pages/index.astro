@@ -41,6 +41,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
         <header><span>Recovery time</span><span id="target">Target: under 10 s</span></header>
         <div class="watch" id="watch">0.0<small>s</small></div>
         <div class="impact" id="impact"></div>
+        <div class="pulse" aria-hidden="true"><div class="beats" id="beats"></div><div class="pulse-meta"><span><i class="live"></i><span id="pulse-state">3 of 3 pods serving</span></span><span id="served" title="Requests served since you opened this page">0 served</span></div></div>
         <div class="status" id="status" role="status">Nothing broken yet. Kill a pod and this clock runs until Kubernetes has a replacement serving traffic.</div>
         <table class="runs" id="runs" hidden><thead><tr><th>Run</th><th>Shutdown</th><th>Recovery</th><th>Failed</th></tr></thead><tbody></tbody></table>
       </section>
@@ -48,7 +49,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
 
     <div class="right">
       <section class="board rv" style="--d:200ms" aria-label="The cluster serving this site">
-        <div class="board-head"><span class="f">Namespace <b>victim</b></span><span class="f">Deployment <b>victim</b></span><span class="f">Ready <b id="replicas">3/3</b></span><span class="f">Traffic: synthetic, about 40 req/s</span><span class="f grow view" role="group" aria-label="View"><button class="on" data-view="diagram">Diagram</button><button data-view="kubectl">kubectl</button></span></div>
+        <div class="board-head"><span class="f">Namespace <b>victim</b></span><span class="f">Deployment <b>victim</b></span><span class="f">Ready <b id="replicas">3/3</b></span><span class="f">Traffic <b id="rps-now">40</b> req/s, synthetic <span id="ago" class="ago-tick">updated 0 s ago</span></span><span class="f grow view" role="group" aria-label="View"><button class="on" data-view="diagram">Diagram</button><button data-view="kubectl">kubectl</button></span></div>
         <div class="flow" id="flow">
           <svg class="wires" id="wires"></svg>
           <div class="node" id="n-visitors"><b>Visitors</b><span style="font-family:var(--sans)">load generator</span></div>

@@ -197,7 +197,7 @@ const $ = (id) => document.getElementById(id);
 
   function chart(id, values, o) {
     const svg = $(id); if (svg.dataset.hover) return;
-    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(242,84,27,.10)", bg: "#fff", incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
+    Chart.line(svg, Object.assign({ t: data.state.series.t, v: values, color: C("--ink"), ink: C("--ink"), muted: C("--soft"), grid: C("--grid"), alarm: C("--hot"), spanFill: "rgba(200,64,15,.09)", bg: "#fff", incidents: data.state.incidents, annotate: true, height: 128, font: "JetBrains Mono", fontSize: 10.5, left: 46, top: 22 }, o));
   }
 
   // restart a one-shot CSS animation class
@@ -216,7 +216,31 @@ const $ = (id) => document.getElementById(id);
     watchInView($("route"));
   }
 
+  // live pulse: one bar per second of traffic, red share = failed requests
+  let served = 0, failedSeen = 0, lastT = 0;
+  function renderPulse(s) {
+    const se = s.series, n = se.t.length;
+    if (!n) return;
+    if (se.t[n - 1] !== lastT) { if (lastT) { served += Math.round(se.rps[n - 1]); failedSeen += Math.round(se.rps[n - 1] * se.err[n - 1] / 100); } lastT = se.t[n - 1]; }
+    const from = Math.max(0, n - 60), win = se.rps.slice(from), max = Math.max(...win), lo = Math.min(...win) * .55; // sparkline, no axis: show the wiggle
+    let h = "";
+    for (let i = from; i < n; i++) {
+      const pct = Math.max(8, (se.rps[i] - lo) / (max - lo || 1) * 100).toFixed(0), down = se.ready[i] < 3;
+      h += `<i class="${se.err[i] > 0 ? "e" : down ? "d" : ""}" style="height:${pct}%"></i>`;
+    }
+    $("beats").innerHTML = h;
+    const ready = se.ready[n - 1];
+    $("pulse-state").textContent = `${ready} of 3 pods serving`;
+    $("pulse-state").previousElementSibling.classList.toggle("bad", ready < 3);
+    $("rps-now").textContent = Math.round(se.rps[n - 1]);
+    $("served").textContent = served ? `${served.toLocaleString("en-US")} served` + (failedSeen ? `, ${failedSeen} failed` : "") : "last 60 s";
+  }
+
+  // "updated N s ago": ticks between samples, resets when a new sample lands
+  setInterval(() => { const t = data.state.series.t.at(-1); if (t) $("ago").textContent = `updated ${Math.max(0, Math.round((Date.now() - t) / 1000))} s ago`; }, 500);
+
   function render(s) {
+    renderPulse(s);
     renderSlots(s); renderSteps(s); trackKube(s); renderRuns(s);
     if (s.offline && !s.incidents.length) setHTML($("status"), "The live cluster API is not answering right now. It may be switched off.");
     const se = s.series, last = (a) => a.at(-1);
