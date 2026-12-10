@@ -1,0 +1,64 @@
+# --- Секреты: никогда в git ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.kubeconfig
+kubeconfig*
+.kube/
+secrets/
+*.secret
+*.secret.yaml
+*-secret.yaml
+!*sealed*.yaml
+credentials*.json
+service-account*.json
+.netrc
+.npmrc
+.claude/settings.local.json
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# --- Ansible ---
+*.retry
+vault-password*
+
+# --- Node / фронтенд ---
+node_modules/
+dist/
+build/
+.next/
+.astro/
+.vite/
+coverage/
+npm-debug.log*
+
+# --- Python / Go ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+bin/
+*.exe
+
+# --- ОС и редакторы ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.log
