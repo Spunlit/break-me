@@ -212,19 +212,26 @@
   .foot a { color: var(--ink); font-weight: 700; }
   .stack { font: 400 13px var(--sans); color: var(--soft) !important; }
 
-  /* ---- intro: one screen, few words, live traffic as the picture ---- */
-  .intro { min-height: calc(100svh - 60px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 7vh 0 32px; }
-  .intro h1 { font-size: clamp(52px, 8.6vw, 136px); line-height: .92; letter-spacing: -.035em; margin: 0 0 26px; max-width: 12ch; }
-  .intro .lede { font-size: clamp(17px, 1.6vw, 22px); color: var(--soft); max-width: 34ch; margin: 0; }
-  .beats.big { height: clamp(70px, 12vh, 120px); gap: 4px; border-bottom: 2px solid var(--ink); }
-  .beats.big i { opacity: .22; border-radius: 3px 3px 0 0; }
-  .beats.big i:last-child { opacity: .9; }
-  .intro-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 14px; color: var(--soft); }
-  .intro-cap .live { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--ok); }
-  .intro-cap .live.bad { background: var(--hot); }
-  .scroll-cue { font-weight: 700; color: var(--ink); text-decoration: none; }
-  .scroll-cue span { display: inline-block; margin-left: 4px; }
-  .stage { padding-top: 56px; scroll-margin-top: 8px; }
+  /* ---- intro: a held first screen; the demo slides over it as its own sheet ---- */
+  :root { --deep: #ebe5da; } /* intro backdrop: the paper's hue, a step deeper */
+  html { background: var(--deep); }
+  .intro-shell { position: sticky; top: 0; min-height: 100svh; }
+  .intro-grid { min-height: 100svh; display: flex; flex-direction: column; }
+  .intro-body { flex: 1; display: flex; flex-direction: column; padding: clamp(28px, 6vh, 72px) 0 calc(clamp(28px, 5vh, 56px) + 24px); }
+  .intro-body .mode { align-self: flex-start; background: transparent; }
+  .intro h1, .intro-body h1 { font-size: clamp(54px, 8.8vw, 148px); line-height: .9; letter-spacing: -.04em; margin: clamp(18px, 3vh, 34px) 0 0; }
+  .intro-foot { margin-top: auto; padding-top: 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; align-items: end; }
+  .intro-text .lede { font-size: clamp(18px, 1.55vw, 23px); line-height: 1.4; color: var(--ink); max-width: 26ch; margin: 0 0 22px; text-wrap: pretty; }
+  .scroll-cue { display: inline-flex; gap: 8px; font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); padding-bottom: 3px; }
+  .monitor { margin: 0; }
+  .monitor svg { display: block; width: 100%; height: clamp(90px, 15vh, 150px); overflow: visible; }
+  .monitor figcaption { display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; font: 400 13px var(--sans); color: var(--soft); }
+  .monitor figcaption b { font: 700 13px var(--mono); color: var(--ink); }
+  .monitor .live { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--ok); }
+  .monitor .live.bad { background: var(--hot); }
+  .sheet { position: relative; z-index: 2; margin-top: -24px; background: var(--paper); border-radius: 32px 32px 0 0;
+    box-shadow: 0 -1px 0 rgba(20, 22, 27, .05), 0 -28px 60px -24px rgba(70, 50, 20, .28); }
+  .stage { padding-top: 44px; scroll-margin-top: 0; }
 
   /* ---- panels v2: the data reads like the hero — type on paper, few frames ----
      Only the cluster board keeps the ink frame; the other panels are separated by a top rule. */
@@ -299,7 +306,9 @@
     .left .recovery { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; }
   }
   @media (max-width: 860px) {
-    .beats.big { gap: 2px; }
+    .intro-foot { grid-template-columns: 1fr; gap: 28px; }
+    .intro-body h1 { font-size: 12.2vw; }
+    .sheet { border-radius: 22px 22px 0 0; }
     .wrap { padding: 0 16px; }
     .top nav a:not(.contact):not([href*="github"]) { display: none; }
     .top nav { gap: 16px; }
@@ -398,12 +407,12 @@
   .steps.inview li:nth-child(6) { animation-delay: 300ms; } .steps.inview li:nth-child(7) { animation-delay: 360ms; }
   .scroll-cue span { animation: nudge 1.8s ease-in-out infinite; }
   @keyframes nudge { 50% { transform: translateY(4px); } }
-  .intro-cap .live { animation: beat 2s ease-out infinite; }
-  .intro-cap .live.bad { animation: none; }
+  .monitor .live { animation: beat 2s ease-out infinite; }
+  .monitor .live.bad { animation: none; }
   /* the intro gives way as you scroll (where scroll-driven animations exist; elsewhere it simply scrolls) */
   @supports (animation-timeline: scroll()) {
-    .intro-inner { animation: intro-out linear both; animation-timeline: scroll(root); animation-range: 0 60vh; }
-    @keyframes intro-out { to { opacity: .2; transform: translateY(-48px) scale(.97); } }
+    .intro-body { animation: intro-out linear both; animation-timeline: scroll(root); animation-range: 0 90vh; transform-origin: 50% 30%; }
+    @keyframes intro-out { to { opacity: .35; transform: scale(.94); } }
   }
 
   .pulse-meta .live { animation: beat 2s ease-out infinite; }

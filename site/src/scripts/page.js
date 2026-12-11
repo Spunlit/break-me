@@ -105,7 +105,40 @@ const $ = (id) => document.getElementById(id);
       const g = document.getElementById("dots"); if (g) g.innerHTML = h;
     }
     tickWatch();
+    if (!still || !frame.drawn) { drawMonitor(); frame.drawn = true; }
     requestAnimationFrame(frame);
+  }
+
+  // ---- intro monitor: a line that glides left continuously; honest scale from 0 ----
+  // The newest sample is reached by interpolation, so nothing jumps when a sample lands.
+  function drawMonitor() {
+    const svg = $("monitor"), se = data.state.series, n = se.t.length;
+    if (n < 3 || !svg.clientWidth) return;
+    const W = svg.clientWidth, H = svg.clientHeight, N = 60, step = W / (N - 1);
+    const frac = still ? 1 : Math.min(1, Math.max(0, (Date.now() - se.t[n - 1]) / 1000));
+    const top = Math.max(60, Math.ceil(Math.max(...se.rps.slice(-N)) * 1.25 / 10) * 10);
+    const y = (v) => H - (v / top) * H;
+    const pts = [], bad = [];
+    for (let i = Math.max(0, n - N - 1); i < n - 1; i++) pts.push([W - (n - 2 - i + frac) * step, se.rps[i], se.rps[i] * se.err[i] / 100]);
+    const lerp = (a, b) => a + (b - a) * frac;
+    pts.push([W, lerp(se.rps[n - 2], se.rps[n - 1]), lerp(se.rps[n - 2] * se.err[n - 2], se.rps[n - 1] * se.err[n - 1]) / 100]);
+    const path = (k) => pts.map((p, i) => {
+      const q = [p[0], y(p[k])];
+      if (!i) return `M${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+      const o = pts[i - 1], m = [(o[0] + p[0]) / 2, (y(o[k]) + q[1]) / 2];
+      return ` Q${o[0].toFixed(1)},${y(o[k]).toFixed(1)} ${m[0].toFixed(1)},${m[1].toFixed(1)}` + (i === pts.length - 1 ? ` L${q[0].toFixed(1)},${q[1].toFixed(1)}` : "");
+    }).join("");
+    const line = path(1), x0 = pts[0][0].toFixed(1);
+    const fail = pts.some((p) => p[2] > .05) ? `<path d="${path(2)} L${W},${H} L${x0},${H}Z" fill="${C("--hot")}" opacity=".85"/>` : "";
+    const last = pts.at(-1);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<defs><linearGradient id="mfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C("--ink")}" stop-opacity=".12"/><stop offset="1" stop-color="${C("--ink")}" stop-opacity="0"/></linearGradient></defs>` +
+      `<path d="${line} L${W},${H} L${x0},${H}Z" fill="url(#mfade)"/>` + fail +
+      `<line x1="0" x2="${W}" y1="${y(top / 2)}" y2="${y(top / 2)}" stroke="${C("--ink")}" stroke-opacity=".18" stroke-dasharray="2 5"/>` +
+      `<text x="0" y="${y(top / 2) + 15}" font-family="JetBrains Mono" font-size="11" fill="${C("--soft")}">${top / 2}/s</text>` +
+      `<path d="${line}" fill="none" stroke="${C("--ink")}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="${C("--ink")}" stroke-width="2"/>` +
+      `<circle cx="${W}" cy="${y(last[1])}" r="4.5" fill="${C("--ink")}" stroke="${C("--deep")}" stroke-width="2"/>`;
   }
 
   // ---- recovery clock + event steps ----
@@ -228,8 +261,9 @@ const $ = (id) => document.getElementById(id);
       const pct = Math.max(8, (se.rps[i] - lo) / (max - lo || 1) * 100).toFixed(0), down = se.ready[i] < 3;
       h += `<i class="${se.err[i] > 0 ? "e" : down ? "d" : ""}" style="height:${pct}%"></i>`;
     }
-    $("beats").innerHTML = h; $("beats-intro").innerHTML = h;
+    $("beats").innerHTML = h;
     $("live-intro").classList.toggle("bad", se.ready[n - 1] < 3);
+    $("monitor-rps").textContent = `${Math.round(se.rps[n - 1])} req/s`;
     const ready = se.ready[n - 1];
     $("pulse-state").textContent = `${ready} of 3 pods serving`;
     $("pulse-state").previousElementSibling.classList.toggle("bad", ready < 3);
@@ -242,6 +276,7 @@ const $ = (id) => document.getElementById(id);
 
   function render(s) {
     renderPulse(s);
+    if (still) drawMonitor();
     renderSlots(s); renderSteps(s); trackKube(s); renderRuns(s);
     if (s.offline && !s.incidents.length) setHTML($("status"), "The live cluster API is not answering right now. It may be switched off.");
     const se = s.series, last = (a) => a.at(-1);

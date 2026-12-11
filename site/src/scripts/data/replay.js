@@ -54,6 +54,7 @@ export const replaySource = (function () {
     s.events.length = Math.min(s.events.length, 12);
   }
 
+  let base95 = 41;
   function sample(at) {
     const now = at || Date.now();
     const k = s.incident ? (now - s.incident.t0) / 1000 : 99;
@@ -64,8 +65,12 @@ export const replaySource = (function () {
     push(s.series.t, now);
     // graceful = preStop hook + SIGTERM handling: endpoints drop the pod before the process exits
     const g = s.incident && s.incident.graceful;
-    push(s.series.rps, rnd(38, 46));
-    push(s.series.p95, rnd(34, 48) + hit * (g ? rnd(8, 16) : rnd(40, 60)));
+    // smooth noise: each second drifts from the last one toward the mean, like real traffic
+    // (same number of rnd() calls as before, so the seeded runs are unchanged)
+    const lastR = s.series.rps.at(-1) ?? 42;
+    push(s.series.rps, lastR + (42 - lastR) * .25 + (rnd(38, 46) - 42) * .45);
+    base95 = base95 + (41 - base95) * .3 + (rnd(34, 48) - 41) * .4;
+    push(s.series.p95, base95 + hit * (g ? rnd(8, 16) : rnd(40, 60)));
     push(s.series.err, !g && cut ? rnd(9, 13) : 0);
     const open = s.incidents.at(-1);
     if (open && !open.t1) {

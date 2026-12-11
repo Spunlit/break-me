@@ -20,25 +20,32 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
 <meta name="description" content="The Kubernetes cluster behind this site, open: kill a pod and watch it recover, step by step.">
 </head>
 <body data-email={site.email} data-recorded={site.recordedOn}>
-<div class="wrap">
+<!-- intro: stays put while the demo slides over it as its own sheet -->
+<div class="intro-shell" id="intro">
+  <div class="wrap intro-grid">
   <header class="top rv" style="--d:0ms">
-    <span class="who">{site.name} <em>{site.role}</em></span>
-    <nav><a href="#deploys">How it ships</a><a href={site.github}>GitHub</a>{site.cv && <a href={site.cv}>CV</a>}<a class="contact" href="#" id="contact-open">Contact</a></nav>
-  </header>
-
-  <!-- intro: one screen, few words; the demo waits below the fold -->
-  <section class="intro" id="intro">
-    <div class="intro-inner">
+      <span class="who">{site.name} <em>{site.role}</em></span>
+      <nav><a href="#deploys">How it ships</a><a href={site.github}>GitHub</a>{site.cv && <a href={site.cv}>CV</a>}<a class="contact" href="#" id="contact-open">Contact</a></nav>
+    </header>
+    <div class="intro-body">
       <div class="mode rv" id="mode" style="--d:80ms"></div>
-      <h1 class="rv" style="--d:160ms">This site runs on three pods.<br>Kill one.</h1>
-      <p class="lede rv" id="lede" style="--d:280ms"></p>
+      <h1 class="rv" style="--d:160ms">This site runs<br>on three pods.<br>Kill one.</h1>
+      <div class="intro-foot">
+        <div class="intro-text rv" style="--d:300ms">
+          <p class="lede" id="lede"></p>
+          <a class="scroll-cue" href="#stage">Scroll down to break it <span>↓</span></a>
+        </div>
+        <figure class="monitor rv" style="--d:420ms" aria-hidden="true">
+          <svg id="monitor"></svg>
+          <figcaption><span><i class="live" id="live-intro"></i>Live traffic, last 60 s</span><b id="monitor-rps"></b></figcaption>
+        </figure>
+      </div>
     </div>
-    <div class="intro-live rv" style="--d:420ms" aria-hidden="true">
-      <div class="beats big" id="beats-intro"></div>
-      <div class="intro-cap"><span><i class="live" id="live-intro"></i>Traffic hitting the cluster, last 60 s</span><a class="scroll-cue" href="#stage">Scroll down and break it <span>↓</span></a></div>
-    </div>
-  </section>
+  </div>
+</div>
 
+<main class="sheet">
+<div class="wrap">
   <section class="stage" id="stage">
     <div class="left">
       <button class="break sv" id="break" style="--d:0ms"><div class="fill" id="fill"></div><span><b id="break-label">Kill a random pod</b><em id="break-sub" style="display:block;font-style:normal;font-weight:400;font-size:13px"></em></span></button>
@@ -97,6 +104,7 @@ const mailto = `mailto:${site.email}?subject=${encodeURIComponent("Live demo of 
     <p class="stack">Built with k3d, Kubernetes, Argo CD, Prometheus, Grafana, GitHub Actions, Trivy, gitleaks and Go.</p>
   </footer>
 </div>
+</main>
 
 <dialog id="demo" aria-labelledby="demo-h">
   <h3 id="demo-h">Break the live cluster yourself</h3>
