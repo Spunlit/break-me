@@ -4,7 +4,7 @@ A portfolio site whose insides are open. It shows the small Kubernetes cluster b
 
 **[Open the site →](https://spunlit.github.io/break-me/)**
 
-![First screen: "This site runs on three pods. Kill one." with a live traffic line](docs/hero.png)
+![First screen: "Break me." with three pods wired to the cluster, a Kill a pod button and a live status strip](docs/hero.png)
 
 ## Two modes, one switch
 
@@ -19,7 +19,7 @@ Every chart and feed reads from one data-source module (`site/src/scripts/data/`
 
 Built so far:
 
-- Static site (Astro): the intro, the kill-a-pod demo with the stopwatch and run history, the step-by-step recovery, and the deploy feed.
+- Static site (Astro): three drawn pods you can kill, the headline that turns into a stopwatch, the rebuild sequence, the recovery log and the deploy feed.
 - The data-source switch between `replay` and `live`.
 - Deploys to GitHub Pages from `main` after a secrets scan.
 

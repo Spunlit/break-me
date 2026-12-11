@@ -1,0 +1,116 @@
+---
+const pods = [
+  { x: 136, y: 330, route: "M350 440 136 330" },
+  { x: 350, y: 220, route: "M350 440V220" },
+  { x: 564, y: 330, route: "M350 440 564 330" },
+];
+---
+<svg class="cluster" viewBox="0 0 700 515" role="group" aria-label="Inspect the three pods" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="iso" width="76" height="39" patternUnits="userSpaceOnUse">
+      <path d="M0 0L76 39M0 39L76 0" stroke="#b7b5aa" stroke-width=".9"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".48" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edge"><ellipse cx="350" cy="280" rx="430" ry="293" fill="url(#fade)" stroke="none"/></mask>
+    <pattern id="stipple" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path stroke-width="1" d="M0 0h.1M2 2h.1M4 4h.1M4 0h.1M0 4h.1"/>
+    </pattern>
+    <g id="dock">
+      <path d="M-98 15v8L0 73l98-50v-8" fill="#222423"/>
+      <path d="M-108 4v11q0 4 5 7L-6 72q6 3 12 0l97-50q5-3 5-7V4" fill="#afafa7" stroke-width="2.6"/>
+      <path d="M-108 5v10q0 4 5 7L-6 72l6 1V52Z" fill="#eeeDE5" stroke-width="1.5"/>
+      <path d="M-103 0l97-50q6-3 12 0l97 50q10 5 0 10L6 60q-6 3-12 0l-97-50q-10-5 0-10Z" fill="#fdfcf6" stroke-width="2.6"/>
+      <path d="M-91 5 0-42 91 5 0 52Z" fill="#757770"/>
+      <path d="M-79 5 0-36 79 5 0 46Z" fill="url(#stipple)"/>
+      <path d="M-88 23l18 9m6 3 5 2M87 23 69 32" stroke-width="3"/>
+      <path d="M-22 57l9 5m26 0 9-5" stroke-width="3"/>
+    </g>
+    <g id="lid">
+      <path d="M-85-118l80-41q5-2 10 0l80 41q7 4 0 8L5-69q-5 2-10 0l-80-41q-7-4 0-8Z" fill="#fffef7" stroke-width="2.6"/>
+      <path d="M-71-114 0-150 71-114 0-78Z" fill="#efeee7" stroke-width="1.3"/>
+      <g transform="translate(0 -114) scale(1 .51)">
+        <circle r="42" fill="#d5d5cd" stroke-width="3"/>
+        <circle r="36" fill="#242624"/>
+        {Array.from({ length: 12 }, (_, i) =>
+          <path transform={`rotate(${i * 30})`} d="M0-32 Q-8-21 0-12" stroke="#f4f3eb" stroke-width="3"/>
+        )}
+        <circle r="9" fill="#f4f3eb"/>
+        <circle r="3" fill="currentColor"/>
+      </g>
+      <path d="M-59-114h1m116 0h1M0-84h1m-1-60h1" stroke-width="3.4"/>
+    </g>
+    <g id="rack">
+      <path d="M-88-114V-5q0 4 4 6L-5 42q5 2 10 0L84 1q4-2 4-6v-109" fill="#faf9f2" stroke-width="2.8"/>
+      <path d="M0-68V43l5-1L84 1q4-2 4-6v-109Z" fill="#c9c9c1"/>
+      <path d="M0-68V43L88-3v-110Z" fill="url(#stipple)" stroke="none" opacity=".5"/>
+      <g transform="matrix(1 .512 0 1 -88 -114)">
+        <path d="M0 10h88v8H0Z" fill="#ff642c" stroke-width="1.7"/>
+        <path d="M7 25h74v57H7Z" fill="#fffef9" stroke-width="1.5"/>
+        <path d="M13 31h.3M75 31h.3M13 76h.3M75 76h.3" stroke-width="2.6"/>
+        <rect x="7" y="89" width="74" height="15" rx="3" fill="#242624"/>
+        <rect class="lamp" x="12" y="93" width="19" height="7" rx="1" stroke="none"/>
+        <path d="M39 96h1m5 0h1m5 0h1" stroke="#faf9f2" stroke-width="3"/>
+        <path d="M64 94v5m4-5v5m4-5v5" stroke="#faf9f2" stroke-width="1.2"/>
+      </g>
+      <g transform="matrix(1 -.512 0 1 0 -69)">
+        <path d="M0 10h88v8H0Z" fill="#dc4814" stroke-width="1.7"/>
+        <rect x="8" y="25" width="72" height="79" rx="3" fill="#bcbdb6" stroke-width="1.6"/>
+        {Array.from({ length: 9 }, (_, i) =>
+          <path d={`M18 ${33+6*i}h52`} stroke-width="3.6"/>
+        )}
+        <rect x="17" y="88" width="24" height="10" fill="#faf9f2" stroke-width="1"/>
+        <path d="M20 90v6m3-6v6m4-6v6m2-6v6m5-6v6m3-6v6" stroke-width="1.4"/>
+        <path d="M62 92h8" stroke-width="4"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="700" height="515" mask="url(#edge)" fill="url(#iso)" stroke="none"/>
+  <path d="M79 85h14m-7-7v14m528-7h14m-7-7v14M79 442h14m-7-7v14m528-7h14m-7-7v14" stroke="#999a90" stroke-width="1.6"/>
+  {pods.map(({ route }, i) =>
+    <g class="cable" data-index={i}>
+      <path d={route} stroke-width="9" stroke="#f8f7f1"/>
+      <path d={route} stroke-width="3"/>
+      <path class="packets" d={route} stroke="#ff5a1a" stroke-width="6" stroke-dasharray="10 35"/>
+    </g>
+  )}
+  {pods.map(({ x, y }, i) =>
+    <g transform={`translate(${x} ${y})`} class="machine" role="button" tabindex="0" aria-haspopup="dialog" aria-label={`Inspect pod 0${i+1}`}>
+      <path d="M-98 19 0-24 133 12 28 78 0 76Z" fill="url(#stipple)" stroke="none" opacity=".65"/>
+      <use href="#dock"/>
+      <g class="shell">
+        <use href="#rack"/>
+        <g transform="matrix(1 .512 0 1 -88 -114)">
+          <text class="serial" x="44" y="69">0{i+1}</text>
+        </g>
+        <g class="lid"><use href="#lid"/></g>
+      </g>
+      <g class="ghost">
+        <path d="M-88-114V-2L0 43 88-2V-114L0-159Z M-88-114 0-69 88-114 M0-69V43" stroke-dasharray="5 5" fill="#ff6122" fill-opacity=".12"/>
+        <path class="scan" d="M-88 0 0-45 88 0 0 45Z" fill="#ff6326" fill-opacity=".5" stroke-width="3"/>
+      </g>
+      <g transform="translate(0 -193)">
+        <path d="M0 16v15" stroke-width="1.6"/>
+        <g class="tag">
+          <rect x="-62" y="-16" width="124" height="32" rx="16" fill="#fffef9" stroke-width="1.7"/>
+          <circle class="lamp" cx="-44" r="5.5" stroke-width="1.4"/>
+          <text x="9" y="5">Running</text>
+        </g>
+      </g>
+    </g>
+  )}
+  <g transform="translate(350 440)">
+    <path d="M-65 0v13L0 47l65-34V0Z" fill="#222523" stroke-width="3"/>
+    <path d="M-65 0 0-34 65 0 0 34Z" fill="#ff662b" stroke-width="3"/>
+    <g transform="scale(1 .55)" stroke-width="5">
+      <circle r="31"/>
+      {Array.from({ length: 7 }, (_, i) =>
+        <path transform={`rotate(${i * 360 / 7})`} d="M0 0V-41M-2-28H2"/>
+      )}
+      <circle r="7" fill="#ff662b"/>
+    </g>
+  </g>
+</svg>
