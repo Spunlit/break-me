@@ -15,9 +15,9 @@ const $ = (id) => document.getElementById(id);
   const REC = document.body.dataset.recorded; // empty until the recorder (F23) captures a real run
   $("mode").textContent = MODE === "live" ? "Live · local k3d cluster" : REC ? `Replay of a real run, recorded ${REC}` : "Simulated run. The recording from the real cluster is not in yet";
   $("lede").textContent = MODE === "live"
-    ? "Below is the cluster serving this page right now. Kill any pod and watch Kubernetes replace it, step by step."
-    : REC ? "A recording of the cluster behind this site. Press the button and the page replays a real pod kill, step by step. I recorded it twice: once with abrupt shutdown, once graceful. Every number is from those runs."
-    : "This is how the cluster behind this site recovers from a killed pod, step by step, with abrupt and with graceful shutdown. For now the numbers are simulated; they will be replaced by a run recorded on the real cluster.";
+    ? "The Kubernetes cluster serving this page, live. Break it and watch it heal."
+    : REC ? "A recorded run of the Kubernetes cluster behind this site. Break it and watch it heal."
+    : "A small Kubernetes cluster with its insides open. Break it and watch it heal.";
   $("close-copy").textContent = MODE === "live" ? "You're looking at the live cluster. Questions about how it's built? Write to me." : "Want to break the live cluster yourself? I'll switch it on.";
 
   // ---- pods in fixed slots (one per node) ----
@@ -144,7 +144,7 @@ const $ = (id) => document.getElementById(id);
     const done = inc ? inc.steps : [];
     const r = selected || (done.length ? done.at(-1).reason : null);
     const box = $("explain");
-    if (!r) { setHTML(box, `<div class="who2"><b>Step by step</b>what to watch</div><p>When a pod dies, seven things happen in order. Each lights up above with its time and is explained here; click a step to read about it. Times come from the API watch stream, so they are finer than the whole seconds kubectl get events prints.</p>`); return; }
+    if (!r) { setHTML(box, `<div class="who2"><b>Step by step</b>what to watch</div><p>Seven things happen when a pod dies. Each lights up above as it happens; click one to see what it does.</p>`); return; }
     let [who, where, text] = DETAIL[r]; const st = done.find((d) => d.reason === r);
     if (r === "Killing" && inc && inc.graceful) text = "Deleting the pod removes it from the Service endpoints. A preStop sleep (the built-in lifecycle action, so it works in a distroless image) holds SIGTERM for 5 s while routers catch up. Then the app finishes open requests and exits. No request reaches a dead process, so the error chart stays flat.";
     setHTML(box, `<div class="who2"><b>${who}</b>${where}</div><p>${text}<code>${st ? `${st.reason}  ${st.object}  ${st.message}` : "waiting for this step"}</code></p>`);
@@ -176,8 +176,8 @@ const $ = (id) => document.getElementById(id);
   });
 
   const NOTE = [
-    "The app quits the moment it gets SIGTERM, before routers have dropped it. Requests sent to it in that second fail.",
-    "A preStop sleep holds SIGTERM for 5 s so routers stop sending traffic first, then the app finishes open requests and exits. Replay it and compare the failed count.",
+    "The app quits on SIGTERM before routers drop it, so a few requests fail.",
+    "A preStop sleep holds SIGTERM for 5 s, so routers stop first and nothing fails. Compare the counts.",
   ];
   function setGraceful(g) {
     data.setGraceful(g);
@@ -228,7 +228,8 @@ const $ = (id) => document.getElementById(id);
       const pct = Math.max(8, (se.rps[i] - lo) / (max - lo || 1) * 100).toFixed(0), down = se.ready[i] < 3;
       h += `<i class="${se.err[i] > 0 ? "e" : down ? "d" : ""}" style="height:${pct}%"></i>`;
     }
-    $("beats").innerHTML = h;
+    $("beats").innerHTML = h; $("beats-intro").innerHTML = h;
+    $("live-intro").classList.toggle("bad", se.ready[n - 1] < 3);
     const ready = se.ready[n - 1];
     $("pulse-state").textContent = `${ready} of 3 pods serving`;
     $("pulse-state").previousElementSibling.classList.toggle("bad", ready < 3);

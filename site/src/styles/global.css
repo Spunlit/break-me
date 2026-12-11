@@ -212,6 +212,20 @@
   .foot a { color: var(--ink); font-weight: 700; }
   .stack { font: 400 13px var(--sans); color: var(--soft) !important; }
 
+  /* ---- intro: one screen, few words, live traffic as the picture ---- */
+  .intro { min-height: calc(100svh - 60px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 7vh 0 32px; }
+  .intro h1 { font-size: clamp(52px, 8.6vw, 136px); line-height: .92; letter-spacing: -.035em; margin: 0 0 26px; max-width: 12ch; }
+  .intro .lede { font-size: clamp(17px, 1.6vw, 22px); color: var(--soft); max-width: 34ch; margin: 0; }
+  .beats.big { height: clamp(70px, 12vh, 120px); gap: 4px; border-bottom: 2px solid var(--ink); }
+  .beats.big i { opacity: .22; border-radius: 3px 3px 0 0; }
+  .beats.big i:last-child { opacity: .9; }
+  .intro-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 14px; color: var(--soft); }
+  .intro-cap .live { display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; background: var(--ok); }
+  .intro-cap .live.bad { background: var(--hot); }
+  .scroll-cue { font-weight: 700; color: var(--ink); text-decoration: none; }
+  .scroll-cue span { display: inline-block; margin-left: 4px; }
+  .stage { padding-top: 56px; scroll-margin-top: 8px; }
+
   /* ---- panels v2: the data reads like the hero — type on paper, few frames ----
      Only the cluster board keeps the ink frame; the other panels are separated by a top rule. */
   :root { --card: #fcfbf8; --lift: #ffffff; --edge: #d3ccbf; }
@@ -285,6 +299,7 @@
     .left .recovery { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; }
   }
   @media (max-width: 860px) {
+    .beats.big { gap: 2px; }
     .wrap { padding: 0 16px; }
     .top nav a:not(.contact):not([href*="github"]) { display: none; }
     .top nav { gap: 16px; }
@@ -369,6 +384,28 @@
   .route.inview ~ .history tr { animation: rise .5s ease-out forwards; animation-delay: calc(1200ms + var(--i) * 90ms); }
 
   dialog#demo[open] { animation: rise .25s ease-out; }
+  .sv { transition-delay: var(--d, 0ms); }
+  .board.inview .pod { animation: arrive .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .board.inview .pod:nth-child(1) { animation-delay: 300ms; }
+  .board.inview .pod:nth-child(2) { animation-delay: 420ms; }
+  .board.inview .pod:nth-child(3) { animation-delay: 540ms; }
+  .board.inview .node { animation: rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .board.inview #n-ingress { animation-delay: 90ms; }
+  .board.inview #n-service { animation-delay: 180ms; }
+  .steps.inview li { animation: rise .45s ease-out backwards; }
+  .steps.inview li:nth-child(2) { animation-delay: 60ms; } .steps.inview li:nth-child(3) { animation-delay: 120ms; }
+  .steps.inview li:nth-child(4) { animation-delay: 180ms; } .steps.inview li:nth-child(5) { animation-delay: 240ms; }
+  .steps.inview li:nth-child(6) { animation-delay: 300ms; } .steps.inview li:nth-child(7) { animation-delay: 360ms; }
+  .scroll-cue span { animation: nudge 1.8s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(4px); } }
+  .intro-cap .live { animation: beat 2s ease-out infinite; }
+  .intro-cap .live.bad { animation: none; }
+  /* the intro gives way as you scroll (where scroll-driven animations exist; elsewhere it simply scrolls) */
+  @supports (animation-timeline: scroll()) {
+    .intro-inner { animation: intro-out linear both; animation-timeline: scroll(root); animation-range: 0 60vh; }
+    @keyframes intro-out { to { opacity: .2; transform: translateY(-48px) scale(.97); } }
+  }
+
   .pulse-meta .live { animation: beat 2s ease-out infinite; }
   @keyframes beat { 0% { box-shadow: 0 0 0 0 rgba(17, 122, 70, .45); } 70%, 100% { box-shadow: 0 0 0 6px rgba(17, 122, 70, 0); } }
   .pulse-meta .live.bad { animation: none; }
