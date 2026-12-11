@@ -62,3 +62,9 @@ desktop.ini
 .vscode/
 *.swp
 *.log
+
+# private working notes: kept on this machine, never published
+CLAUDE.md
+progress.md
+features.json
+.claude/
