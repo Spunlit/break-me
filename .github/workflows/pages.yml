@@ -52,7 +52,7 @@ jobs:
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           CONTACT_TELEGRAM: ${{ vars.CONTACT_TELEGRAM }}
           CV_URL: ${{ vars.CV_URL }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
 
