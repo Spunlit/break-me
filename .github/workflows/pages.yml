@@ -48,7 +48,7 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
           # Public contact links shown on the site. Repository variables, not secrets: they are printed on the page anyway.
-          GITHUB_URL: ${{ vars.GITHUB_URL }}
+          GITHUB_URL: ${{ vars.OWNER_GITHUB_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           CONTACT_TELEGRAM: ${{ vars.CONTACT_TELEGRAM }}
           CV_URL: ${{ vars.CV_URL }}
